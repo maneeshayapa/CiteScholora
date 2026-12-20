@@ -4,6 +4,12 @@ export interface Passage extends SourceReference {
   text: string
 }
 
+export const abstractSummaryQuestion =
+  'Create an AI-generated abstract-style summary from this PDF. Cover the aim, methods, findings, and limitations in up to four concise sentences, and cite each sentence with PDF evidence.'
+
+export const isAbstractSummaryRequest = (question: string) =>
+  /^(?:create|write|generate) an? ai-generated abstract-style summary from this pdf\b/i.test(question.trim())
+
 export const normalizeEvidence = (text: string) => text.normalize('NFC').replace(/\s+/gu, ' ').trim()
 
 const limit = 1800

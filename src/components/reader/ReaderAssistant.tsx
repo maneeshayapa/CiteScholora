@@ -5,6 +5,7 @@ import type { Id, Paper } from '../../types/domain'
 import { ChatThread } from '../assistant/ChatThread'
 import { Composer } from '../assistant/Composer'
 import { SuggestedQuestions, paperQuestions } from '../assistant/SuggestedQuestions'
+import { abstractSummaryQuestion } from '../../services/researchEvidence'
 import { Notice } from '../ui/Feedback'
 
 export function ReaderAssistant({ paper }: { paper: Paper }) {
@@ -29,11 +30,18 @@ export function ReaderAssistant({ paper }: { paper: Paper }) {
             <Notice>
               {paper.source.kind === 'sample'
                 ? 'Open an uploaded PDF to ask questions about its pages.'
-                : 'Ask about this PDF. Answers link to the passages used as sources.'}
+                : paper.abstract.trim()
+                  ? 'Ask about this PDF. Answers link to the passages used as sources.'
+                  : 'This paper has no saved abstract. Generate an AI overview from its PDF evidence or ask a question; answers link to source pages.'}
             </Notice>
             <h3 className="font-semibold">Questions to start with</h3>
             {paper.source.kind === 'imported' && (
-              <SuggestedQuestions questions={paperQuestions} onPick={(q) => void send(q)} />
+              <SuggestedQuestions
+                questions={
+                  paper.abstract.trim() ? paperQuestions : [abstractSummaryQuestion, ...paperQuestions]
+                }
+                onPick={(q) => void send(q)}
+              />
             )}
           </div>
         )}

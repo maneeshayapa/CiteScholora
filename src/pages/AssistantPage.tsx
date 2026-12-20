@@ -9,6 +9,7 @@ import {
   libraryQuestions,
   paperQuestions,
 } from '../components/assistant/SuggestedQuestions'
+import { abstractSummaryQuestion } from '../services/researchEvidence'
 import { Button } from '../components/ui/Button'
 import { Sheet } from '../components/ui/Sheet'
 import { useAssistant } from '../hooks/useAssistant'
@@ -40,6 +41,7 @@ export function AssistantPage({ paperId: param }: { paperId: string | null }) {
   const [sheet, setSheet] = useState<'history' | 'scope' | null>(null)
   const conversation = conversations.find((c) => c.id === activeId) ?? null
   const liveScope = scope.filter((id) => uploaded.some((p) => p.id === id))
+  const scopedPaper = liveScope.length === 1 ? uploaded.find((paper) => paper.id === liveScope[0]) : undefined
   const { send, retry, stop, pendingId, retryingId, progress } = useAssistant(
     conversation,
     liveScope,
@@ -104,12 +106,20 @@ export function AssistantPage({ paperId: param }: { paperId: string | null }) {
                 <p className="mt-2 mb-6 max-w-[56ch] text-ink-soft">
                   {uploaded.length === 0
                     ? 'Upload a PDF to start. English scans are read with local text recognition.'
-                    : 'Choose the uploaded PDFs to use for your question.'}{' '}
+                    : scopedPaper && !scopedPaper.abstract.trim()
+                      ? 'This paper has no saved abstract. You can request an AI-generated overview from its PDF evidence.'
+                      : 'Choose the uploaded PDFs to use for your question.'}{' '}
                   An installed local model answers on this device. If OpenAI is configured, it receives your
                   question and selected excerpts.
                 </p>
                 <SuggestedQuestions
-                  questions={liveScope.length === 1 ? paperQuestions : libraryQuestions}
+                  questions={
+                    liveScope.length === 1
+                      ? scopedPaper && !scopedPaper.abstract.trim()
+                        ? [abstractSummaryQuestion, ...paperQuestions]
+                        : paperQuestions
+                      : libraryQuestions
+                  }
                   onPick={(q) => void send(q)}
                 />
               </div>

@@ -5,6 +5,7 @@ import { visitPaperEvidence } from './paperEvidence'
 import {
   findLocalEvidence,
   formatResearchFindings,
+  isAbstractSummaryRequest,
   rankResearchPassages,
   type Passage,
 } from './researchEvidence'
@@ -81,7 +82,14 @@ export async function warmResearchAssistant() {
 }
 
 export async function suggestProposalSection(
-  input: { topic?: string; section?: string; notes?: string; titles?: string[]; text?: string; action?: string },
+  input: {
+    topic?: string
+    section?: string
+    notes?: string
+    titles?: string[]
+    text?: string
+    action?: string
+  },
   signal: AbortSignal,
 ) {
   const endpoint = isTauri() ? await desktopEndpoint(signal) : '/_research'
@@ -142,7 +150,7 @@ export const assistantService: AssistantService = {
     const passages = new Map(
       [...bestPerPaper, ...remaining].slice(0, 12).map((passage, index) => [`p${index + 1}`, passage]),
     )
-    return answerFromEvidence(question, passages, signal, onProgress)
+    return answerFromEvidence(question, passages, signal, onProgress, isAbstractSummaryRequest(question))
   },
 }
 

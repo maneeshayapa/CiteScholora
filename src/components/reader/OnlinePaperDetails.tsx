@@ -41,7 +41,9 @@ export function OnlinePaperDetails({ paper, collections }: { paper: Paper; colle
         <PaperInfo paper={paper} collections={collections} />
         <div className="space-y-3 border-t border-line p-5">
           <p className="text-sm text-ink-soft">
-            Attach a copy of this paper to read and highlight it or ask the Assistant about it.
+            {paper.abstract.trim()
+              ? 'Attach a copy of this paper to read and highlight it or ask the Assistant about it.'
+              : 'No abstract is available in this paper record. Attach a full-text PDF to request an AI-generated, page-cited overview or ask the Assistant questions grounded in the PDF.'}
           </p>
           <div className="flex flex-wrap gap-2">
             {paper.doi && (

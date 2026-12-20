@@ -10,9 +10,8 @@ const evidenceSource = await readFile(new URL('../src/services/researchEvidence.
 const { outputText } = ts.transpileModule(evidenceSource, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 })
-const { formatResearchFindings, rankResearchPassages } = await import(
-  `data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`
-)
+const { formatResearchFindings, isAbstractSummaryRequest, rankResearchPassages, abstractSummaryQuestion } =
+  await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`)
 
 const quote = 'The trial enrolled 48 participants.'
 const passages = new Map([['p1', { paperId: 'trial', page: 3, text: quote }]])
@@ -37,6 +36,11 @@ test('local retrieval prioritizes a relevant passage and retains its PDF page', 
   ranker.add({ paperId: 'trial', page: 1, text: 'University copyright declaration.' })
   ranker.add({ paperId: 'trial', page: 3, text: quote })
   assert.equal(ranker.take()[0].page, 3)
+})
+
+test('a missing-abstract summary request requires generated evidence-based output', () => {
+  assert.equal(isAbstractSummaryRequest(abstractSummaryQuestion), true)
+  assert.equal(isAbstractSummaryRequest('Summarize the study.'), false)
 })
 
 test('a common multi-paper question uses one directly cited finding from each study', async () => {
