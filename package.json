@@ -1,0 +1,42 @@
+{
+  "name": "citescholora",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "CiteScholora: an AI-powered academic research companion. Think. Research. Discover.",
+  "engines": {
+    "node": "^22.13.0 || >=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build",
+    "research:api": "node --env-file-if-exists=.env.research server/research.mjs",
+    "format": "prettier --write src",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "fflate": "^0.8.4",
+    "lucide-react": "^0.544.0",
+    "pdfjs-dist": "^6.2.108",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "tesseract.js": "^7.0.0",
+    "tesseract.js-core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@tauri-apps/cli": "2.13.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "prettier": "^3.8.1",
+    "tailwindcss": "^4.3.3",
+    "typescript": "~6.0.3",
+    "vite": "^7.1.0"
+  }
+}
